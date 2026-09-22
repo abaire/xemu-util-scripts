@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
+
+# ruff: noqa: T201 `print` found
+
 """
 Normalizes build/compile_commands.json to the repository root for CLion.
-
-Pre-indexes the build directory into a lookup map to resolve generated files
-in O(1) time, repoints working directories to the repository root, and converts
-relative include/source flags to absolute paths.
 """
+
+from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import shlex
 import sys
+from pathlib import Path
 
 
 def build_index(build_dir: Path) -> dict[str, Path]:
@@ -91,7 +92,7 @@ def main():
 
     build_index_map = build_index(build_dir)
 
-    with open(src_db, "r", encoding="utf-8") as f:
+    with open(src_db, encoding="utf-8") as f:
         db = json.load(f)
 
     for entry in db:
