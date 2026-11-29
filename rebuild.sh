@@ -71,4 +71,6 @@ CFLAGS="${cflags}" \
       --debug \
       -j8 \
       --enable-plugins \
-      "${enable_renderdoc}"
+      "${enable_renderdoc}" \
+  || echo "If this is failing because of multiple providers of some package, check subprojects/ for stale directories."
+
