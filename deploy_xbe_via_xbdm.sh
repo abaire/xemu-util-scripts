@@ -13,19 +13,27 @@ TARGET_NAME="$2"
 XBOX_IP="$3"
 XBDM="${4:-xbdm_gdb_bridge}"
 
-PREFERRED_PATH="$BUILD_DIR/xbe/$TARGET_NAME"
-FALLBACK_PATH="$BUILD_DIR/xbe/xbe_file"
+XBE_ROOT="$BUILD_DIR/xbe"
+PREFERRED_PATH="$XBE_ROOT/$TARGET_NAME"
+FALLBACK_PATH="$XBE_ROOT/xbe_file"
 SOURCE_PATH=""
 
-if [[ -d "$PREFERRED_PATH" && -d "$FALLBACK_PATH" ]]; then
-    echo "[WARNING] Both deployment directories exist."
-    echo "  Preferred: $PREFERRED_PATH"
-    echo "  Fallback:  $FALLBACK_PATH"
-    echo "-> Defaulting to preferred path: $PREFERRED_PATH"
-    SOURCE_PATH="$PREFERRED_PATH"
-elif [[ -d "$PREFERRED_PATH" ]]; then
+if [[ -d "$PREFERRED_PATH" ]]; then
     SOURCE_PATH="$PREFERRED_PATH"
 elif [[ -d "$FALLBACK_PATH" ]]; then
+    # The fallback is only safe when it is the sole staged XBE; otherwise it
+    # may belong to a different target than the one being deployed.
+    STAGED_DIRS=()
+    for dir in "$XBE_ROOT"/*/; do
+        STAGED_DIRS+=("${dir%/}")
+    done
+    if [[ "${#STAGED_DIRS[@]}" -ne 1 ]]; then
+        echo "[ERROR] No deployment directory for target '$TARGET_NAME'."
+        echo "  Expected: $PREFERRED_PATH"
+        echo "  Not falling back to $FALLBACK_PATH because multiple XBEs are staged:"
+        printf '    %s\n' "${STAGED_DIRS[@]}"
+        exit 1
+    fi
     SOURCE_PATH="$FALLBACK_PATH"
 else
     echo "[ERROR] No valid deployment directory found."
